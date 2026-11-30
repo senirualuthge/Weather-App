@@ -1,0 +1,62 @@
+:root{--bg:#eef2f7;--card:#fff;--text:#0f172a;--muted:#64748b;--chip:#e2e8f0;--accent:#2563eb;--shadow:0 10px 30px rgba(15,23,42,.1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--text:#e8eefc;--muted:#8fa0bf;--chip:#1c2740;--accent:#60a5fa;--shadow:0 10px 30px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--text:#e8eefc;--muted:#8fa0bf;--chip:#1c2740;--accent:#60a5fa;--shadow:0 10px 30px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;padding:20px 14px calc(20px + env(safe-area-inset-bottom,0px))}
+.app{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;gap:8px}
+.top input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid transparent;background:var(--card);color:var(--text);font-size:15px;box-shadow:var(--shadow);outline:none}
+.top input:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;padding:0 14px;background:var(--card);color:var(--text);font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;border:0;border-radius:99px;padding:7px 14px;background:var(--chip);color:var(--text);font-size:13px;cursor:pointer}
+.chip.on{background:var(--accent);color:#fff}
+.hero{border-radius:26px;padding:26px 22px;color:#fff;box-shadow:var(--shadow);background:linear-gradient(145deg,#3b82f6,#06b6d4);transition:background .4s,opacity .2s}
+.hero[data-c="rain"]{background:linear-gradient(145deg,#475569,#1e3a5f)}
+.hero[data-c="cloud"]{background:linear-gradient(145deg,#64748b,#94a3b8)}
+.hero[data-c="sun"]{background:linear-gradient(145deg,#f59e0b,#ef4444)}
+.hero[data-c="snow"]{background:linear-gradient(145deg,#7dd3fc,#6366f1)}
+.city{font-size:20px;font-weight:600}
+.date{opacity:.85;font-size:13px;margin-top:2px}
+.main{display:flex;align-items:center;justify-content:space-between;margin:18px 0 6px}
+.temp{font-size:78px;font-weight:300;line-height:1;letter-spacing:-3px}
+.icon{font-size:76px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.cond{font-size:16px;opacity:.95}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat,.panel{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.stat{padding:12px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:12px}
+.stat b{font-size:16px}
+.panel{padding:14px 16px}
+.panel h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:600}
+.hours{display:flex;gap:18px;overflow-x:auto}
+.h{flex:none;text-align:center;font-size:13px}
+.h span{display:block;font-size:22px;margin:4px 0}
+.row{display:flex;align-items:center;padding:9px 0;border-top:1px solid var(--chip);font-size:14px}
+.row:first-of-type{border-top:0}
+.row .d{width:52px;font-weight:600}
+.row .i{width:34px;font-size:20px}
+.row .bar{flex:1;height:5px;border-radius:9px;background:var(--chip);margin:0 12px;position:relative;overflow:hidden}
+.row .bar i{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#38bdf8,#f59e0b)}
+.row .t{width:84px;text-align:right}
+.row .t em{color:var(--muted);font-style:normal}
+.note{text-align:center;color:var(--muted);font-size:12px}
+.err{color:#ef4444;font-size:13px;text-align:center;min-height:16px}
+
+/* While a request is in flight the old numbers dim, so a slow network
+   does not look like a broken app. */
+.stats,.panel{transition:opacity .2s}
+body.busy .hero,body.busy .stats,body.busy .panel{opacity:.5}
+
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:22px;font-weight:700;line-height:1}
+.logo{width:44px;height:44px;flex:none}
+
+/* Setup card, only shown when no API key is available. */
+.setup{display:flex;flex-direction:column;gap:10px}
+.setup[hidden]{display:none}
+.setup .note{text-align:left}
+.setup input{padding:11px 13px;border-radius:12px;border:1px solid var(--chip);background:var(--bg);color:var(--text);font-size:14px;outline:none}
+.setup input:focus{border-color:var(--accent)}
+.setup .btn{padding:11px 14px}

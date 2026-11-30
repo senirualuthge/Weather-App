@@ -1,0 +1,12 @@
+# Secrets — never commit these
+.env
+env
+config.js
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
