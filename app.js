@@ -1,12 +1,3 @@
-// Weather app — plain HTML, CSS and JS. No Node, no npm, no build step.
-// Open index.html directly, or host the folder anywhere static.
-//
-// The API key is read from the first source that has one:
-//   1. config.js  (window.WEATHER_CONFIG) — works from file:// too
-//   2. env / .env (KEY=value lines)        — works when served over http
-//   3. the key you paste in the app        — kept in localStorage
-// config.js, env and .env are gitignored, so the key never lands in the repo.
-
 const API = "https://api.openweathermap.org/data/2.5";
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -34,13 +25,13 @@ function emoji(id, icon = "") {
 }
 
 function theme(id) {
-  if (id >= 200 && id < 600) return "rain"; // thunder, drizzle, rain
+  if (id >= 200 && id < 600) return "rain"; 
   if (id >= 600 && id < 700) return "snow";
   if (id === 800) return "sun";
-  return "cloud"; // mist, broken or overcast
+  return "cloud"; 
 }
 
-// Shift a UTC timestamp by the city's timezone offset, then read it as UTC.
+//Shift a UTC timestamp by the city's timezone offset 
 const local = (dt, tz) => new Date((dt + tz) * 1000);
 
 function render() {
@@ -64,7 +55,7 @@ function render() {
   $("feels").textContent = cv(c.main.feels_like) + "°";
   $("unit").textContent = fahrenheit ? "°F" : "°C";
 
-  // Next 6 forecast slots (3-hour steps)
+  // Next 6 forecast 
   $("hours").innerHTML = f.list.slice(0, 6).map((h) => {
     const t = local(h.dt, tz).getUTCHours();
     const label = (t % 12 || 12) + (t < 12 ? "AM" : "PM");
@@ -96,7 +87,7 @@ function render() {
     </div>`).join("");
 }
 
-// Read "KEY=value" lines, ignoring blanks and # comments.
+// Read "KEY=value" lines
 function parseEnv(text) {
   const env = {};
   for (const line of text.split(/\r?\n/)) {
@@ -109,8 +100,7 @@ function parseEnv(text) {
   return env;
 }
 
-// Collect config from config.js, then env / .env. A file:// page cannot fetch
-// local files, so config.js is what makes double-clicking index.html work.
+// Collect 
 async function loadConfig() {
   const cfg = { ...(window.WEATHER_CONFIG || {}) };
   if (!cfg.OPENWEATHER_API_KEY) {
@@ -125,8 +115,9 @@ async function loadConfig() {
 }
 
 function showSetup(message = "") {
-  $("setup").hidden = false;
   $("err").textContent = message;
+  if (!$("setup")) return;
+  $("setup").hidden = false;
   $("keyInput").focus();
 }
 
@@ -137,7 +128,7 @@ async function load(params) {
   try {
     if (!key) throw new Error('Add OPENWEATHER_API_KEY to the "env" file.');
 
-    // OpenWeather wants ?q=City, or ?lat=&lon= — build it from what we got.
+    
     const query = new URLSearchParams({ units: "metric", appid: key });
     if (params.city) query.set("q", params.city);
     else { query.set("lat", params.lat); query.set("lon", params.lon); }
@@ -160,13 +151,17 @@ async function load(params) {
       );
     }
 
+    if (!fc.ok) throw new Error("Forecast unavailable — try again in a minute.");
     data = { current: json, forecast: await fc.json() };
     store.set("lastCity", json.name);
     render();
   } catch (e) {
     if (!data) $("city").textContent = "—";
-    $("err").textContent = e.message === "Failed to fetch"
-      ? "Cannot reach OpenWeather. Check your internet connection."
+    const offline = ["Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource."].includes(e.message);
+    $("err").textContent = offline
+      ? (onFile
+        ? `This browser blocks API calls from a file:// page — ${SERVE}, or open it in Chrome.`
+        : "Cannot reach OpenWeather. Check your internet connection.")
       : e.message;
   } finally {
     document.body.classList.remove("busy");
@@ -183,16 +178,26 @@ $("unit").onclick = () => {
   render();
 };
 
+
+const onFile = location.protocol === "file:";
+const SERVE = 'run "python3 -m http.server" in this folder and open http://localhost:8000';
+
 $("loc").onclick = () => {
-  if (!navigator.geolocation) return ($("err").textContent = "Geolocation not supported");
+  if (!navigator.geolocation) return ($("err").textContent = "Geolocation is not supported in this browser — search a city instead.");
+  if (onFile) return ($("err").textContent = `Location needs a local server — ${SERVE}.`);
+  $("err").textContent = "Finding your location…";
   navigator.geolocation.getCurrentPosition(
     (p) => load({ lat: p.coords.latitude, lon: p.coords.longitude }),
-    () => ($("err").textContent = "Location permission denied")
+    (e) => ($("err").textContent = e.code === 1
+      ? "Location permission denied — allow it for this page, or search a city."
+      : e.code === 3
+        ? "Location timed out — try again or search a city."
+        : "Location unavailable — search a city instead."),
+    { timeout: 10000, maximumAge: 300000 }
   );
 };
 
-// Paste a key once; it is remembered in this browser.
-$("setup").addEventListener("submit", (e) => {
+$("setup")?.addEventListener("submit", (e) => {
   e.preventDefault();
   const value = $("keyInput").value.trim();
   if (!value) return;
@@ -204,7 +209,6 @@ $("setup").addEventListener("submit", (e) => {
   load({ city: store.get("lastCity") || "Colombo" });
 });
 
-// Startup: find a key, then show the last city (or the default one).
 (async () => {
   const cfg = await loadConfig();
   key = cfg.OPENWEATHER_API_KEY || store.get("owmKey") || "";
