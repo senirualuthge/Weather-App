@@ -1,7 +1,10 @@
+.background {
+  background-color: #00132a;
+}
+
 body {
   margin: 0;
   padding: 20px 12px;
-  background-color: #00132a;
   color: #1f2937;
   font-family: Arial, Helvetica, sans-serif;
   display: flex;
