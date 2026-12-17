@@ -134,13 +134,14 @@ body {
 
 /* humidity wind  feels like */
 .stats {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 12px;
 }
 
 .stat {
-  flex: 1;
+  min-width: 0;
   padding: 10px;
   border-radius: 10px;
   background-color: #ffffff;
