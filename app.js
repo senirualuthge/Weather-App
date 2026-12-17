@@ -53,6 +53,9 @@ function render() {
     ? Math.round(c.wind.speed * 2.237) + " mph"
     : Math.round(c.wind.speed * 3.6) + " km/h";
   $("feels").textContent = cv(c.main.feels_like) + "°";
+  $("press").textContent = c.main.pressure + " hPa";
+  $("vis").textContent = c.visibility == null ? "—" : (c.visibility / 1000).toFixed(1) + " km";
+  $("updated").textContent = local(c.dt, tz).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
   $("unit").textContent = fahrenheit ? "°F" : "°C";
 
   // Next 6 forecast 
