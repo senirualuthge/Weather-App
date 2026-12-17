@@ -128,31 +128,31 @@ async function load(params) {
   try {
     if (!key) throw new Error('Add OPENWEATHER_API_KEY to the "env" file.');
 
-    
     const query = new URLSearchParams({ units: "metric", appid: key });
     if (params.city) query.set("q", params.city);
     else { query.set("lat", params.lat); query.set("lon", params.lon); }
 
-    const [cur, fc] = await Promise.all([
+    const [curRes, fcRes] = await Promise.all([
       fetch(`${API}/weather?${query}`),
       fetch(`${API}/forecast?${query}`),
     ]);
-    const json = await cur.json();
+    const cur = await curRes.json().catch(() => ({}));
+    const fc = await fcRes.json().catch(() => ({}));
 
-    if (!cur.ok) {
-      if (cur.status === 401) {
+    if (!curRes.ok) {
+      if (curRes.status === 401) {
         if (!data) $("city").textContent = "—";
         return showSetup("That API key was rejected — paste a valid one.");
       }
       throw new Error(
-        cur.status === 404 ? "City not found — check the spelling."
-          : cur.status === 429 ? "Too many requests — wait a minute and try again."
-            : json.message || "Weather service error"
+        curRes.status === 404 ? "City not found — check the spelling."
+          : curRes.status === 429 ? "Too many requests — wait a minute and try again."
+            : cur.message || "Weather service error"
       );
     }
 
-    if (!fc.ok) throw new Error("Forecast unavailable — try again in a minute.");
-    data = { current: json, forecast: await fc.json() };
+    if (!fcRes.ok) throw new Error(fc.message || "Forecast unavailable — try again in a minute.");
+    data = { current: cur, forecast: fc };
     store.set("lastCity", json.name);
     render();
   } catch (e) {
