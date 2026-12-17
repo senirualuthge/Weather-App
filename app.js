@@ -123,7 +123,7 @@ function showSetup(message = "") {
 
 async function load(params) {
   $("err").textContent = "";
-  document.body.classList.add("busy");
+  setBusy(true);
 
   try {
     if (!key) throw new Error('Add OPENWEATHER_API_KEY to the "env" file.');
@@ -164,12 +164,19 @@ async function load(params) {
         : "Cannot reach OpenWeather. Check your internet connection.")
       : e.message;
   } finally {
-    document.body.classList.remove("busy");
+    setBusy(false);
   }
 }
 
-$("q").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && e.target.value.trim()) load({ city: e.target.value.trim() });
+const q = $("q");
+q.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const city = e.target.value.trim();
+  if (city.length < 2) {
+    $("err").textContent = "Type at least 2 characters to search a city.";
+    return;
+  }
+  load({ city });
 });
 
 $("unit").onclick = () => {
@@ -182,7 +189,15 @@ $("unit").onclick = () => {
 const onFile = location.protocol === "file:";
 const SERVE = 'run "python3 -m http.server" in this folder and open http://localhost:8000';
 
+function setBusy(isBusy) {
+  document.body.classList.toggle("busy", isBusy);
+  $("loc").disabled = isBusy;
+  $("unit").disabled = isBusy;
+  q.disabled = isBusy;
+}
+
 $("loc").onclick = () => {
+  if (document.body.classList.contains("busy")) return;
   if (!navigator.geolocation) return ($("err").textContent = "Geolocation is not supported in this browser — search a city instead.");
   if (onFile) return ($("err").textContent = `Location needs a local server — ${SERVE}.`);
   $("err").textContent = "Finding your location…";
